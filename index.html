@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MYR Forex Converter</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MYR Forex">
+  <link rel="manifest" href="./manifest.json">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: 12px 12px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Header */
+    .header {
+      background: #0f172a;
+      color: #fff;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .flag-box {
+      width: 34px;
+      height: 23px;
+      border-radius: 4px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: #1e293b;
+    }
+
+    .header-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      line-height: 1.15;
+    }
+
+    .header-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .status-pill.live {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+    }
+
+    .status-pill.offline {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+    }
+
+    .refresh-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s;
+    }
+
+    .refresh-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Converter Card */
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 12px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field-group {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .field-group:focus-within {
+      border-color: #2563eb;
+      background: #fff;
+    }
+
+    .field-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .currency-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .flag-sm {
+      width: 24px;
+      height: 16px;
+      border-radius: 3px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid rgba(15, 23, 42, 0.15);
+    }
+
+    .target-select {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sym-tag {
+      font-size: 18px;
+      font-weight: 800;
+      color: #2563eb;
+      flex-shrink: 0;
+      min-width: 26px;
+    }
+
+    .amount-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 26px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.5px;
+    }
+
+    .amount-input::placeholder {
+      color: #cbd5e1;
+    }
+
+    .clear-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: #e2e8f0;
+      color: #475569;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clear-btn:active {
+      background: #cbd5e1;
+    }
+
+    /* Rate Bar */
+    .rate-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: #475569;
+      padding: 2px 4px;
+    }
+
+    .rate-bar strong {
+      color: #0f172a;
+    }
+
+    .edit-rate-btn {
+      background: #eff6ff;
+      color: #2563eb;
+      border: 1px solid #bfdbfe;
+      border-radius: 7px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .custom-rate-box {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #1e40af;
+    }
+
+    .custom-rate-box.open {
+      display: flex;
+    }
+
+    .custom-rate-box input {
+      width: 110px;
+      padding: 5px 8px;
+      border: 1px solid #93c5fd;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: right;
+      outline: none;
+      background: #fff;
+      color: #0f172a;
+    }
+
+    /* Quick Reference Table */
+    .ref-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 12px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      flex: 1;
+    }
+
+    .ref-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .ref-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .ref-hint {
+      font-size: 10.5px;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .ref-tile {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 11px;
+      padding: 10px 11px;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .ref-tile:active {
+      transform: scale(0.97);
+    }
+
+    .ref-tile.active {
+      background: #eff6ff;
+      border-color: #2563eb;
+    }
+
+    .ref-rm {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    .ref-tile.active .ref-rm {
+      color: #2563eb;
+    }
+
+    .ref-val {
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="flag-box" id="headerFlag"></div>
+      <div>
+        <div class="header-title">MYR Forex Converter</div>
+        <div class="header-sub" id="lastUpdated">Malaysia (RM) → Global</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="status-pill" id="rateStatus">Loading...</span>
+      <button class="refresh-btn" type="button" onclick="fetchLiveRates()" title="Refresh Live Rates">↻</button>
+    </div>
+  </div>
+
+  <!-- Converter Card -->
+  <div class="card">
+    <!-- MYR Input -->
+    <div class="field-group">
+      <div class="field-top">
+        <div class="currency-label">
+          <div class="flag-sm" id="myrFlag"></div>
+          <span>Malaysian Ringgit (MYR)</span>
+        </div>
+      </div>
+      <div class="input-row">
+        <span class="sym-tag">RM</span>
+        <input type="number" id="myrInput" class="amount-input" inputmode="decimal" step="any" min="0" value="1" placeholder="0.00" oninput="onMyrInput()" />
+        <button class="clear-btn" type="button" onclick="clearInputs()" title="Clear">×</button>
+      </div>
+    </div>
+
+    <!-- Target Currency Input -->
+    <div class="field-group">
+      <div class="field-top">
+        <div class="currency-label">
+          <div class="flag-sm" id="targetFlag"></div>
+          <select id="targetSelect" class="target-select" onchange="onCurrencyChange()"></select>
+        </div>
+      </div>
+      <div class="input-row">
+        <span class="sym-tag" id="targetSymbol">S$</span>
+        <input type="number" id="targetInput" class="amount-input" inputmode="decimal" step="any" min="0" placeholder="0.00" oninput="onTargetInput()" />
+      </div>
+    </div>
+
+    <!-- Rate Info + Edit Toggle -->
+    <div class="rate-bar">
+      <span id="rateInfoText">1 MYR = 0.3000 SGD</span>
+      <button class="edit-rate-btn" type="button" onclick="toggleRateEditor()">Edit Rate</button>
+    </div>
+
+    <!-- Optional Custom Rate Override -->
+    <div class="custom-rate-box" id="customRateBox">
+      <span id="customRateLabel">1 MYR → SGD</span>
+      <input type="number" id="customRateInput" inputmode="decimal" step="0.0001" min="0" oninput="onCustomRateInput()" />
+    </div>
+  </div>
+
+  <!-- Quick Reference Card (RM 1, 5, 10, 50, 100, 1000) -->
+  <div class="ref-card">
+    <div class="ref-head">
+      <span class="ref-title" id="refTitle">RM → SGD Quick Table</span>
+      <span class="ref-hint">Tap any amount to load</span>
+    </div>
+    <div class="ref-grid" id="refGrid"></div>
+  </div>
+</div>
+
+<script>
+  const QUICK_AMOUNTS = [1, 5, 10, 50, 100, 1000];
+
+  const MYR_FLAG = `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#CC0001"/><rect y="43" width="900" height="43" fill="#FFFFFF"/><rect y="129" width="900" height="43" fill="#FFFFFF"/><rect y="214" width="900" height="43" fill="#FFFFFF"/><rect y="300" width="900" height="43" fill="#FFFFFF"/><rect y="386" width="900" height="43" fill="#FFFFFF"/><rect y="471" width="900" height="43" fill="#FFFFFF"/><rect y="557" width="900" height="43" fill="#FFFFFF"/><rect width="450" height="343" fill="#010066"/><circle cx="195" cy="171" r="105" fill="#FFCC00"/><circle cx="225" cy="171" r="90" fill="#010066"/><polygon points="315,105 330,150 375,150 338,175 352,220 315,193 278,220 292,175 255,150 300,150" fill="#FFCC00"/></svg>`;
+
+  const TARGETS = {
+    AUD: { name: "Australia", symbol: "A$", decimals: 2, defaultRate: 0.35, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#00008B"/><path d="M0,0 L450,300 M450,0 L0,300" stroke="#FFFFFF" stroke-width="50"/><path d="M225,0 V300 M0,150 H450" stroke="#FFFFFF" stroke-width="85"/><path d="M225,0 V300 M0,150 H450" stroke="#FF0000" stroke-width="50"/><polygon points="225,380 245,435 305,435 255,470 275,525 225,490 175,525 195,470 145,435 205,435" fill="#FFFFFF"/><circle cx="675" cy="140" r="24" fill="#FFFFFF"/><circle cx="580" cy="260" r="24" fill="#FFFFFF"/><circle cx="770" cy="240" r="24" fill="#FFFFFF"/><circle cx="675" cy="450" r="24" fill="#FFFFFF"/></svg>` },
+    KHR: { name: "Cambodia", symbol: "៛", decimals: 0, defaultRate: 915.00, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#032EA1"/><rect y="150" width="900" height="300" fill="#E00025"/><polygon points="340,380 340,290 385,290 385,250 425,250 450,205 475,250 515,250 515,290 560,290 560,380" fill="#FFFFFF"/></svg>` },
+    CNY: { name: "China", symbol: "¥", decimals: 2, defaultRate: 1.63, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#DE2910"/><polygon points="150,75 170,135 235,135 182,172 202,232 150,195 98,232 118,172 65,135 130,135" fill="#FFDE00"/></svg>` },
+    INR: { name: "India", symbol: "₹", decimals: 2, defaultRate: 22.19, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="200" fill="#FF9933"/><rect y="200" width="900" height="200" fill="#FFFFFF"/><rect y="400" width="900" height="200" fill="#138808"/><circle cx="450" cy="300" r="85" fill="none" stroke="#000080" stroke-width="14"/><circle cx="450" cy="300" r="20" fill="#000080"/></svg>` },
+    IDR: { name: "Indonesia", symbol: "Rp", decimals: 0, defaultRate: 3580.00, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="300" fill="#FF0000"/><rect y="300" width="900" height="300" fill="#FFFFFF"/></svg>` },
+    JPY: { name: "Japan", symbol: "¥", decimals: 0, defaultRate: 34.50, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#FFFFFF"/><circle cx="450" cy="300" r="180" fill="#BC002D"/></svg>` },
+    KZT: { name: "Kazakhstan", symbol: "₸", decimals: 2, defaultRate: 112.50, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#00AFCA"/><circle cx="450" cy="270" r="110" fill="#FEC50C"/><path d="M270,400 Q450,470 630,400 Q450,430 270,400 Z" fill="#FEC50C"/></svg>` },
+    LAK: { name: "Laos", symbol: "₭", decimals: 0, defaultRate: 4950.00, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#CE1126"/><rect y="150" width="900" height="300" fill="#002868"/><circle cx="450" cy="300" r="115" fill="#FFFFFF"/></svg>` },
+    MVR: { name: "Maldives", symbol: "Rf", decimals: 2, defaultRate: 3.48, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#D21034"/><rect x="150" y="150" width="600" height="300" fill="#007E3A"/><circle cx="480" cy="300" r="95" fill="#FFFFFF"/><circle cx="515" cy="300" r="95" fill="#007E3A"/></svg>` },
+    MUR: { name: "Mauritius", symbol: "Rs", decimals: 2, defaultRate: 10.45, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="150" fill="#EA2839"/><rect y="150" width="900" height="150" fill="#1A206D"/><rect y="300" width="900" height="150" fill="#FFD500"/><rect y="450" width="900" height="150" fill="#00A551"/></svg>` },
+    NPR: { name: "Nepal", symbol: "Rs", decimals: 2, defaultRate: 35.50, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#003893"/><polygon points="150,40 720,300 340,300 760,560 150,560" fill="#DC143C" stroke="#FFFFFF" stroke-width="24"/></svg>` },
+    NZD: { name: "New Zealand", symbol: "NZ$", decimals: 2, defaultRate: 0.38, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#00247D"/><path d="M0,0 L450,300 M450,0 L0,300" stroke="#FFFFFF" stroke-width="50"/><path d="M225,0 V300 M0,150 H450" stroke="#FFFFFF" stroke-width="85"/><path d="M225,0 V300 M0,150 H450" stroke="#CC142B" stroke-width="50"/><circle cx="675" cy="130" r="26" fill="#CC142B" stroke="#FFFFFF" stroke-width="8"/><circle cx="580" cy="255" r="26" fill="#CC142B" stroke="#FFFFFF" stroke-width="8"/><circle cx="770" cy="235" r="26" fill="#CC142B" stroke="#FFFFFF" stroke-width="8"/><circle cx="675" cy="460" r="28" fill="#CC142B" stroke="#FFFFFF" stroke-width="8"/></svg>` },
+    SGD: { name: "Singapore", symbol: "S$", decimals: 2, defaultRate: 0.30, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="300" fill="#EF3340"/><rect y="300" width="900" height="300" fill="#FFFFFF"/><circle cx="220" cy="150" r="95" fill="#FFFFFF"/><circle cx="255" cy="150" r="95" fill="#EF3340"/><circle cx="290" cy="115" r="16" fill="#FFFFFF"/><circle cx="325" cy="145" r="16" fill="#FFFFFF"/><circle cx="310" cy="185" r="16" fill="#FFFFFF"/><circle cx="268" cy="185" r="16" fill="#FFFFFF"/><circle cx="255" cy="145" r="16" fill="#FFFFFF"/></svg>` },
+    ZAR: { name: "South Africa", symbol: "R", decimals: 2, defaultRate: 4.10, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="300" fill="#E03C31"/><rect y="300" width="900" height="300" fill="#001489"/><polygon points="0,0 450,300 0,600" fill="#000000"/><path d="M0,0 L450,300 H900 M0,600 L450,300" stroke="#FFFFFF" stroke-width="140" fill="none"/><path d="M0,0 L450,300 H900 M0,600 L450,300" stroke="#007749" stroke-width="95" fill="none"/><polygon points="0,95 310,300 0,505" fill="#000000" stroke="#FFB81C" stroke-width="35"/></svg>` },
+    LKR: { name: "Sri Lanka", symbol: "Rs", decimals: 2, defaultRate: 66.50, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#FFBE29"/><rect x="40" y="40" width="220" height="520" fill="#00534E"/><rect x="150" y="40" width="110" height="520" fill="#EB7400"/><rect x="300" y="40" width="560" height="520" fill="#8D153A"/><circle cx="580" cy="300" r="110" fill="#FFBE29"/></svg>` },
+    CHF: { name: "Switzerland", symbol: "Fr", decimals: 2, defaultRate: 0.20, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#DA291C"/><rect x="390" y="135" width="120" height="330" fill="#FFFFFF"/><rect x="285" y="240" width="330" height="120" fill="#FFFFFF"/></svg>` },
+    THB: { name: "Thailand", symbol: "฿", decimals: 2, defaultRate: 8.13, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#A51931"/><rect y="100" width="900" height="400" fill="#F4F5F8"/><rect y="200" width="900" height="200" fill="#2D2A4A"/></svg>` },
+    USD: { name: "United States", symbol: "$", decimals: 2, defaultRate: 0.225, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#B22234"/><rect y="46" width="900" height="46" fill="#FFFFFF"/><rect y="138" width="900" height="46" fill="#FFFFFF"/><rect y="231" width="900" height="46" fill="#FFFFFF"/><rect y="323" width="900" height="46" fill="#FFFFFF"/><rect y="415" width="900" height="46" fill="#FFFFFF"/><rect y="508" width="900" height="46" fill="#FFFFFF"/><rect width="360" height="323" fill="#3C3B6E"/></svg>` },
+    VND: { name: "Vietnam", symbol: "₫", decimals: 0, defaultRate: 5720.00, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#DA251D"/><polygon points="450,135 495,270 638,270 522,355 566,490 450,405 334,490 378,355 262,270 405,270" fill="#FFFF00"/></svg>` }
+  };
+
+  let rates = {};
+  Object.keys(TARGETS).forEach(code => {
+    rates[code] = TARGETS[code].defaultRate;
+  });
+
+  let currentCode = "SGD";
+
+  function init() {
+    document.getElementById("headerFlag").innerHTML = MYR_FLAG;
+    document.getElementById("myrFlag").innerHTML = MYR_FLAG;
+
+    const cached = localStorage.getItem("myrForexRates");
+    if (cached) {
+      try {
+        rates = { ...rates, ...JSON.parse(cached) };
+      } catch (e) {}
+    }
+
+    const savedTarget = localStorage.getItem("myrForexTarget");
+    if (savedTarget && TARGETS[savedTarget]) {
+      currentCode = savedTarget;
+    }
+
+    const select = document.getElementById("targetSelect");
+    Object.keys(TARGETS).forEach(code => {
+      const opt = document.createElement("option");
+      opt.value = code;
+      opt.textContent = `${TARGETS[code].name} (${code})`;
+      if (code === currentCode) opt.selected = true;
+      select.appendChild(opt);
+    });
+
+    updateUI();
+    onMyrInput();
+    fetchLiveRates();
+  }
+
+  function getRate() {
+    return rates[currentCode] || TARGETS[currentCode].defaultRate;
+  }
+
+  function formatTarget(val) {
+    const d = TARGETS[currentCode].decimals;
+    return Number(val || 0).toLocaleString("en-US", {
+      minimumFractionDigits: d,
+      maximumFractionDigits: d
+    });
+  }
+
+  function updateUI() {
+    const c = TARGETS[currentCode];
+    const rate = getRate();
+
+    document.getElementById("targetFlag").innerHTML = c.flag;
+    document.getElementById("targetSymbol").textContent = c.symbol;
+    document.getElementById("rateInfoText").innerHTML = `1 MYR = <strong>${rate.toFixed(rate >= 100 ? 2 : 4)} ${currentCode}</strong>`;
+    document.getElementById("customRateLabel").textContent = `1 MYR → ${currentCode}`;
+    document.getElementById("customRateInput").value = rate.toFixed(rate >= 100 ? 2 : 4);
+    document.getElementById("refTitle").textContent = `RM → ${currentCode} Quick Table`;
+
+    renderQuickTable();
+  }
+
+  function renderQuickTable() {
+    const grid = document.getElementById("refGrid");
+    const c = TARGETS[currentCode];
+    const rate = getRate();
+    const activeMyr = parseFloat(document.getElementById("myrInput").value);
+
+    grid.innerHTML = "";
+    QUICK_AMOUNTS.forEach(amt => {
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = "ref-tile" + (activeMyr === amt ? " active" : "");
+      tile.innerHTML = `
+        <span class="ref-rm">RM ${amt.toLocaleString("en-US")}</span>
+        <span class="ref-val">${c.symbol}${formatTarget(amt * rate)}</span>
+      `;
+      tile.onclick = () => {
+        document.getElementById("myrInput").value = amt;
+        onMyrInput();
+      };
+      grid.appendChild(tile);
+    });
+  }
+
+  function onMyrInput() {
+    const val = parseFloat(document.getElementById("myrInput").value);
+    const rate = getRate();
+    const d = TARGETS[currentCode].decimals;
+    document.getElementById("targetInput").value = isNaN(val) ? "" : (val * rate).toFixed(d);
+    renderQuickTable();
+  }
+
+  function onTargetInput() {
+    const val = parseFloat(document.getElementById("targetInput").value);
+    const rate = getRate();
+    document.getElementById("myrInput").value = (isNaN(val) || rate <= 0) ? "" : (val / rate).toFixed(2);
+    renderQuickTable();
+  }
+
+  function onCurrencyChange() {
+    currentCode = document.getElementById("targetSelect").value;
+    localStorage.setItem("myrForexTarget", currentCode);
+    updateUI();
+    onMyrInput();
+  }
+
+  function clearInputs() {
+    document.getElementById("myrInput").value = "";
+    document.getElementById("targetInput").value = "";
+    renderQuickTable();
+    document.getElementById("myrInput").focus();
+  }
+
+  function toggleRateEditor() {
+    document.getElementById("customRateBox").classList.toggle("open");
+  }
+
+  function onCustomRateInput() {
+    const val = parseFloat(document.getElementById("customRateInput").value);
+    if (!isNaN(val) && val > 0) {
+      rates[currentCode] = val;
+      localStorage.setItem("myrForexRates", JSON.stringify(rates));
+      document.getElementById("rateInfoText").innerHTML = `1 MYR = <strong>${val.toFixed(val >= 100 ? 2 : 4)} ${currentCode}</strong>`;
+      onMyrInput();
+    }
+  }
+
+  function fetchLiveRates() {
+    const pill = document.getElementById("rateStatus");
+    pill.textContent = "Updating...";
+    pill.className = "status-pill";
+
+    fetch("https://open.er-api.com/v6/latest/MYR")
+      .then(res => {
+        if (!res.ok) throw new Error("Network error");
+        return res.json();
+      })
+      .then(data => {
+        if (data && data.rates) {
+          Object.keys(TARGETS).forEach(code => {
+            if (data.rates[code]) rates[code] = data.rates[code];
+          });
+          localStorage.setItem("myrForexRates", JSON.stringify(rates));
+
+          pill.textContent = "● Live";
+          pill.className = "status-pill live";
+
+          const now = new Date().toLocaleTimeString("en-MY", { hour: "2-digit", minute: "2-digit" });
+          document.getElementById("lastUpdated").textContent = `Updated ${now} MYT`;
+
+          updateUI();
+          onMyrInput();
+        }
+      })
+      .catch(() => {
+        pill.textContent = "● Offline";
+        pill.className = "status-pill offline";
+      });
+  }
+
+  window.addEventListener("DOMContentLoaded", init);
+</script>
+
+<!-- Service Worker Registration for PWA / Offline Support -->
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+</script>
+
+</body>
+</html>
