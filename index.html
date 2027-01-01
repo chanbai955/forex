@@ -154,6 +154,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       margin-bottom: 6px;
     }
 
@@ -164,7 +165,8 @@
       font-size: 12.5px;
       font-weight: 700;
       color: #334155;
-      width: 100%;
+      flex: 1;
+      min-width: 0;
     }
 
     .flag-sm {
@@ -180,14 +182,30 @@
       border: 1px solid #cbd5e1;
       background: #fff;
       color: #0f172a;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
-      padding: 4px 8px;
+      padding: 4px 7px;
       border-radius: 8px;
       outline: none;
       cursor: pointer;
-      flex: 1;
-      max-width: 220px;
+      width: 100%;
+      max-width: 180px;
+    }
+
+    .clock-badge {
+      text-align: right;
+      font-size: 10px;
+      line-height: 1.25;
+      color: #64748b;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clock-badge strong {
+      display: block;
+      color: #0f172a;
+      font-size: 10.5px;
+      font-weight: 700;
     }
 
     .input-row {
@@ -434,12 +452,16 @@
 
   <!-- Converter Card -->
   <div class="card">
-    <!-- From Currency Input (With Dropdown) -->
+    <!-- From Currency Input (With Dropdown + Live Date/Time) -->
     <div class="field-group">
       <div class="field-top">
         <div class="currency-label">
           <div class="flag-sm" id="fromFlag"></div>
           <select id="fromSelect" class="target-select" onchange="onCurrencyChange()"></select>
+        </div>
+        <div class="clock-badge" id="fromClock">
+          <span id="fromDate">--</span>
+          <strong id="fromTime">--:--:--</strong>
         </div>
       </div>
       <div class="input-row">
@@ -454,12 +476,16 @@
       <button class="swap-btn" type="button" onclick="swapCurrencies()" title="Swap Currencies">⇅</button>
     </div>
 
-    <!-- To Currency Input (With Dropdown) -->
+    <!-- To Currency Input (With Dropdown + Live Date/Time) -->
     <div class="field-group">
       <div class="field-top">
         <div class="currency-label">
           <div class="flag-sm" id="toFlag"></div>
           <select id="toSelect" class="target-select" onchange="onCurrencyChange()"></select>
+        </div>
+        <div class="clock-badge" id="toClock">
+          <span id="toDate">--</span>
+          <strong id="toTime">--:--:--</strong>
         </div>
       </div>
       <div class="input-row">
@@ -498,26 +524,26 @@
   const QUICK_AMOUNTS = [1, 5, 10, 50, 100, 1000];
 
   const CURRENCIES = {
-    AUD: { name: "Australia", symbol: "A$", decimals: 2, defaultRate: 0.35, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#00008B"/><path d="M0,0 L450,300 M450,0 L0,300" stroke="#FFFFFF" stroke-width="50"/><path d="M225,0 V300 M0,150 H450" stroke="#FFFFFF" stroke-width="85"/><path d="M225,0 V300 M0,150 H450" stroke="#FF0000" stroke-width="50"/><polygon points="225,380 245,435 305,435 255,470 275,525 225,490 175,525 195,470 145,435 205,435" fill="#FFFFFF"/><circle cx="675" cy="140" r="24" fill="#FFFFFF"/><circle cx="580" cy="260" r="24" fill="#FFFFFF"/><circle cx="770" cy="240" r="24" fill="#FFFFFF"/><circle cx="675" cy="450" r="24" fill="#FFFFFF"/></svg>` },
-    KHR: { name: "Cambodia", symbol: "៛", decimals: 0, defaultRate: 915.00, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#032EA1"/><rect y="150" width="900" height="300" fill="#E00025"/><polygon points="340,380 340,290 385,290 385,250 425,250 450,205 475,250 515,250 515,290 560,290 560,380" fill="#FFFFFF"/></svg>` },
-    CNY: { name: "China", symbol: "¥", decimals: 2, defaultRate: 1.63, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#DE2910"/><polygon points="150,75 170,135 235,135 182,172 202,232 150,195 98,232 118,172 65,135 130,135" fill="#FFDE00"/></svg>` },
-    INR: { name: "India", symbol: "₹", decimals: 2, defaultRate: 22.19, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="200" fill="#FF9933"/><rect y="200" width="900" height="200" fill="#FFFFFF"/><rect y="400" width="900" height="200" fill="#138808"/><circle cx="450" cy="300" r="85" fill="none" stroke="#000080" stroke-width="14"/><circle cx="450" cy="300" r="20" fill="#000080"/></svg>` },
-    IDR: { name: "Indonesia", symbol: "Rp", decimals: 0, defaultRate: 3580.00, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="300" fill="#FF0000"/><rect y="300" width="900" height="300" fill="#FFFFFF"/></svg>` },
-    JPY: { name: "Japan", symbol: "¥", decimals: 0, defaultRate: 34.50, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#FFFFFF"/><circle cx="450" cy="300" r="180" fill="#BC002D"/></svg>` },
-    KZT: { name: "Kazakhstan", symbol: "₸", decimals: 2, defaultRate: 112.50, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#00AFCA"/><circle cx="450" cy="270" r="110" fill="#FEC50C"/><path d="M270,400 Q450,470 630,400 Q450,430 270,400 Z" fill="#FEC50C"/></svg>` },
-    LAK: { name: "Laos", symbol: "₭", decimals: 0, defaultRate: 4950.00, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#CE1126"/><rect y="150" width="900" height="300" fill="#002868"/><circle cx="450" cy="300" r="115" fill="#FFFFFF"/></svg>` },
-    MYR: { name: "Malaysia", symbol: "RM", decimals: 2, defaultRate: 1, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#CC0001"/><rect y="43" width="900" height="43" fill="#FFFFFF"/><rect y="129" width="900" height="43" fill="#FFFFFF"/><rect y="214" width="900" height="43" fill="#FFFFFF"/><rect y="300" width="900" height="43" fill="#FFFFFF"/><rect y="386" width="900" height="43" fill="#FFFFFF"/><rect y="471" width="900" height="43" fill="#FFFFFF"/><rect y="557" width="900" height="43" fill="#FFFFFF"/><rect width="450" height="343" fill="#010066"/><circle cx="195" cy="171" r="105" fill="#FFCC00"/><circle cx="225" cy="171" r="90" fill="#010066"/><polygon points="315,105 330,150 375,150 338,175 352,220 315,193 278,220 292,175 255,150 300,150" fill="#FFCC00"/></svg>` },
-    MVR: { name: "Maldives", symbol: "Rf", decimals: 2, defaultRate: 3.48, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#D21034"/><rect x="150" y="150" width="600" height="300" fill="#007E3A"/><circle cx="480" cy="300" r="95" fill="#FFFFFF"/><circle cx="515" cy="300" r="95" fill="#007E3A"/></svg>` },
-    MUR: { name: "Mauritius", symbol: "Rs", decimals: 2, defaultRate: 10.45, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="150" fill="#EA2839"/><rect y="150" width="900" height="150" fill="#1A206D"/><rect y="300" width="900" height="150" fill="#FFD500"/><rect y="450" width="900" height="150" fill="#00A551"/></svg>` },
-    NPR: { name: "Nepal", symbol: "Rs", decimals: 2, defaultRate: 35.50, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#003893"/><polygon points="150,40 720,300 340,300 760,560 150,560" fill="#DC143C" stroke="#FFFFFF" stroke-width="24"/></svg>` },
-    NZD: { name: "New Zealand", symbol: "NZ$", decimals: 2, defaultRate: 0.38, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#00247D"/><path d="M0,0 L450,300 M450,0 L0,300" stroke="#FFFFFF" stroke-width="50"/><path d="M225,0 V300 M0,150 H450" stroke="#FFFFFF" stroke-width="85"/><path d="M225,0 V300 M0,150 H450" stroke="#CC142B" stroke-width="50"/><circle cx="675" cy="130" r="26" fill="#CC142B" stroke="#FFFFFF" stroke-width="8"/><circle cx="580" cy="255" r="26" fill="#CC142B" stroke="#FFFFFF" stroke-width="8"/><circle cx="770" cy="235" r="26" fill="#CC142B" stroke="#FFFFFF" stroke-width="8"/><circle cx="675" cy="460" r="28" fill="#CC142B" stroke="#FFFFFF" stroke-width="8"/></svg>` },
-    SGD: { name: "Singapore", symbol: "S$", decimals: 2, defaultRate: 0.30, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="300" fill="#EF3340"/><rect y="300" width="900" height="300" fill="#FFFFFF"/><circle cx="220" cy="150" r="95" fill="#FFFFFF"/><circle cx="255" cy="150" r="95" fill="#EF3340"/><circle cx="290" cy="115" r="16" fill="#FFFFFF"/><circle cx="325" cy="145" r="16" fill="#FFFFFF"/><circle cx="310" cy="185" r="16" fill="#FFFFFF"/><circle cx="268" cy="185" r="16" fill="#FFFFFF"/><circle cx="255" cy="145" r="16" fill="#FFFFFF"/></svg>` },
-    ZAR: { name: "South Africa", symbol: "R", decimals: 2, defaultRate: 4.10, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="300" fill="#E03C31"/><rect y="300" width="900" height="300" fill="#001489"/><polygon points="0,0 450,300 0,600" fill="#000000"/><path d="M0,0 L450,300 H900 M0,600 L450,300" stroke="#FFFFFF" stroke-width="140" fill="none"/><path d="M0,0 L450,300 H900 M0,600 L450,300" stroke="#007749" stroke-width="95" fill="none"/><polygon points="0,95 310,300 0,505" fill="#000000" stroke="#FFB81C" stroke-width="35"/></svg>` },
-    LKR: { name: "Sri Lanka", symbol: "Rs", decimals: 2, defaultRate: 66.50, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#FFBE29"/><rect x="40" y="40" width="220" height="520" fill="#00534E"/><rect x="150" y="40" width="110" height="520" fill="#EB7400"/><rect x="300" y="40" width="560" height="520" fill="#8D153A"/><circle cx="580" cy="300" r="110" fill="#FFBE29"/></svg>` },
-    CHF: { name: "Switzerland", symbol: "Fr", decimals: 2, defaultRate: 0.20, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#DA291C"/><rect x="390" y="135" width="120" height="330" fill="#FFFFFF"/><rect x="285" y="240" width="330" height="120" fill="#FFFFFF"/></svg>` },
-    THB: { name: "Thailand", symbol: "฿", decimals: 2, defaultRate: 8.13, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#A51931"/><rect y="100" width="900" height="400" fill="#F4F5F8"/><rect y="200" width="900" height="200" fill="#2D2A4A"/></svg>` },
-    USD: { name: "United States", symbol: "$", decimals: 2, defaultRate: 0.225, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#B22234"/><rect y="46" width="900" height="46" fill="#FFFFFF"/><rect y="138" width="900" height="46" fill="#FFFFFF"/><rect y="231" width="900" height="46" fill="#FFFFFF"/><rect y="323" width="900" height="46" fill="#FFFFFF"/><rect y="415" width="900" height="46" fill="#FFFFFF"/><rect y="508" width="900" height="46" fill="#FFFFFF"/><rect width="360" height="323" fill="#3C3B6E"/></svg>` },
-    VND: { name: "Vietnam", symbol: "₫", decimals: 0, defaultRate: 5720.00, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#DA251D"/><polygon points="450,135 495,270 638,270 522,355 566,490 450,405 334,490 378,355 262,270 405,270" fill="#FFFF00"/></svg>` }
+    AUD: { name: "Australia", symbol: "A$", decimals: 2, defaultRate: 0.35, tz: "Australia/Sydney", tzAbbr: "AEST", flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#00008B"/><path d="M0,0 L450,300 M450,0 L0,300" stroke="#FFFFFF" stroke-width="50"/><path d="M225,0 V300 M0,150 H450" stroke="#FFFFFF" stroke-width="85"/><path d="M225,0 V300 M0,150 H450" stroke="#FF0000" stroke-width="50"/><polygon points="225,380 245,435 305,435 255,470 275,525 225,490 175,525 195,470 145,435 205,435" fill="#FFFFFF"/><circle cx="675" cy="140" r="24" fill="#FFFFFF"/><circle cx="580" cy="260" r="24" fill="#FFFFFF"/><circle cx="770" cy="240" r="24" fill="#FFFFFF"/><circle cx="675" cy="450" r="24" fill="#FFFFFF"/></svg>` },
+    KHR: { name: "Cambodia", symbol: "៛", decimals: 0, defaultRate: 915.00, tz: "Asia/Phnom_Penh", tzAbbr: "ICT", flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#032EA1"/><rect y="150" width="900" height="300" fill="#E00025"/><polygon points="340,380 340,290 385,290 385,250 425,250 450,205 475,250 515,250 515,290 560,290 560,380" fill="#FFFFFF"/></svg>` },
+    CNY: { name: "China", symbol: "¥", decimals: 2, defaultRate: 1.63, tz: "Asia/Shanghai", tzAbbr: "CST", flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#DE2910"/><polygon points="150,75 170,135 235,135 182,172 202,232 150,195 98,232 118,172 65,135 130,135" fill="#FFDE00"/></svg>` },
+    INR: { name: "India", symbol: "₹", decimals: 2, defaultRate: 22.19, tz: "Asia/Kolkata", tzAbbr: "IST", flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="200" fill="#FF9933"/><rect y="200" width="900" height="200" fill="#FFFFFF"/><rect y="400" width="900" height="200" fill="#138808"/><circle cx="450" cy="300" r="85" fill="none" stroke="#000080" stroke-width="14"/><circle cx="450" cy="300" r="20" fill="#000080"/></svg>` },
+    IDR: { name: "Indonesia", symbol: "Rp", decimals: 0, defaultRate: 3580.00, tz: "Asia/Jakarta", tzAbbr: "WIB", flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="300" fill="#FF0000"/><rect y="300" width="900" height="300" fill="#FFFFFF"/></svg>` },
+    JPY: { name: "Japan", symbol: "¥", decimals: 0, defaultRate: 34.50, tz: "Asia/Tokyo", tzAbbr: "JST", flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#FFFFFF"/><circle cx="450" cy="300" r="180" fill="#BC002D"/></svg>` },
+    KZT: { name: "Kazakhstan", symbol: "₸", decimals: 2, defaultRate: 112.50, tz: "Asia/Almaty", tzAbbr: "ALMT", flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#00AFCA"/><circle cx="450" cy="270" r="110" fill="#FEC50C"/><path d="M270,400 Q450,470 630,400 Q450,430 270,400 Z" fill="#FEC50C"/></svg>` },
+    LAK: { name: "Laos", symbol: "₭", decimals: 0, defaultRate: 4950.00, tz: "Asia/Vientiane", tzAbbr: "ICT", flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#CE1126"/><rect y="150" width="900" height="300" fill="#002868"/><circle cx="450" cy="300" r="115" fill="#FFFFFF"/></svg>` },
+    MYR: { name: "Malaysia", symbol: "RM", decimals: 2, defaultRate: 1, tz: "Asia/Kuala_Lumpur", tzAbbr: "MYT", flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#CC0001"/><rect y="43" width="900" height="43" fill="#FFFFFF"/><rect y="129" width="900" height="43" fill="#FFFFFF"/><rect y="214" width="900" height="43" fill="#FFFFFF"/><rect y="300" width="900" height="43" fill="#FFFFFF"/><rect y="386" width="900" height="43" fill="#FFFFFF"/><rect y="471" width="900" height="43" fill="#FFFFFF"/><rect y="557" width="900" height="43" fill="#FFFFFF"/><rect width="450" height="343" fill="#010066"/><circle cx="195" cy="171" r="105" fill="#FFCC00"/><circle cx="225" cy="171" r="90" fill="#010066"/><polygon points="315,105 330,150 375,150 338,175 352,220 315,193 278,220 292,175 255,150 300,150" fill="#FFCC00"/></svg>` },
+    MVR: { name: "Maldives", symbol: "Rf", decimals: 2, defaultRate: 3.48, tz: "Indian/Maldives", tzAbbr: "MVT", flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#D21034"/><rect x="150" y="150" width="600" height="300" fill="#007E3A"/><circle cx="480" cy="300" r="95" fill="#FFFFFF"/><circle cx="515" cy="300" r="95" fill="#007E3A"/></svg>` },
+    MUR: { name: "Mauritius", symbol: "Rs", decimals: 2, defaultRate: 10.45, tz: "Indian/Mauritius", tzAbbr: "MUT", flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="150" fill="#EA2839"/><rect y="150" width="900" height="150" fill="#1A206D"/><rect y="300" width="900" height="150" fill="#FFD500"/><rect y="450" width="900" height="150" fill="#00A551"/></svg>` },
+    NPR: { name: "Nepal", symbol: "Rs", decimals: 2, defaultRate: 35.50, tz: "Asia/Kathmandu", tzAbbr: "NPT", flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#003893"/><polygon points="150,40 720,300 340,300 760,560 150,560" fill="#DC143C" stroke="#FFFFFF" stroke-width="24"/></svg>` },
+    NZD: { name: "New Zealand", symbol: "NZ$", decimals: 2, defaultRate: 0.38, tz: "Pacific/Auckland", tzAbbr: "NZST", flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#00247D"/><path d="M0,0 L450,300 M450,0 L0,300" stroke="#FFFFFF" stroke-width="50"/><path d="M225,0 V300 M0,150 H450" stroke="#FFFFFF" stroke-width="85"/><path d="M225,0 V300 M0,150 H450" stroke="#CC142B" stroke-width="50"/><circle cx="675" cy="130" r="26" fill="#CC142B" stroke="#FFFFFF" stroke-width="8"/><circle cx="580" cy="255" r="26" fill="#CC142B" stroke="#FFFFFF" stroke-width="8"/><circle cx="770" cy="235" r="26" fill="#CC142B" stroke="#FFFFFF" stroke-width="8"/><circle cx="675" cy="460" r="28" fill="#CC142B" stroke="#FFFFFF" stroke-width="8"/></svg>` },
+    SGD: { name: "Singapore", symbol: "S$", decimals: 2, defaultRate: 0.30, tz: "Asia/Singapore", tzAbbr: "SGT", flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="300" fill="#EF3340"/><rect y="300" width="900" height="300" fill="#FFFFFF"/><circle cx="220" cy="150" r="95" fill="#FFFFFF"/><circle cx="255" cy="150" r="95" fill="#EF3340"/><circle cx="290" cy="115" r="16" fill="#FFFFFF"/><circle cx="325" cy="145" r="16" fill="#FFFFFF"/><circle cx="310" cy="185" r="16" fill="#FFFFFF"/><circle cx="268" cy="185" r="16" fill="#FFFFFF"/><circle cx="255" cy="145" r="16" fill="#FFFFFF"/></svg>` },
+    ZAR: { name: "South Africa", symbol: "R", decimals: 2, defaultRate: 4.10, tz: "Africa/Johannesburg", tzAbbr: "SAST", flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="300" fill="#E03C31"/><rect y="300" width="900" height="300" fill="#001489"/><polygon points="0,0 450,300 0,600" fill="#000000"/><path d="M0,0 L450,300 H900 M0,600 L450,300" stroke="#FFFFFF" stroke-width="140" fill="none"/><path d="M0,0 L450,300 H900 M0,600 L450,300" stroke="#007749" stroke-width="95" fill="none"/><polygon points="0,95 310,300 0,505" fill="#000000" stroke="#FFB81C" stroke-width="35"/></svg>` },
+    LKR: { name: "Sri Lanka", symbol: "Rs", decimals: 2, defaultRate: 66.50, tz: "Asia/Colombo", tzAbbr: "IST", flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#FFBE29"/><rect x="40" y="40" width="220" height="520" fill="#00534E"/><rect x="150" y="40" width="110" height="520" fill="#EB7400"/><rect x="300" y="40" width="560" height="520" fill="#8D153A"/><circle cx="580" cy="300" r="110" fill="#FFBE29"/></svg>` },
+    CHF: { name: "Switzerland", symbol: "Fr", decimals: 2, defaultRate: 0.20, tz: "Europe/Zurich", tzAbbr: "CET", flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#DA291C"/><rect x="390" y="135" width="120" height="330" fill="#FFFFFF"/><rect x="285" y="240" width="330" height="120" fill="#FFFFFF"/></svg>` },
+    THB: { name: "Thailand", symbol: "฿", decimals: 2, defaultRate: 8.13, tz: "Asia/Bangkok", tzAbbr: "ICT", flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#A51931"/><rect y="100" width="900" height="400" fill="#F4F5F8"/><rect y="200" width="900" height="200" fill="#2D2A4A"/></svg>` },
+    USD: { name: "United States", symbol: "$", decimals: 2, defaultRate: 0.225, tz: "America/New_York", tzAbbr: "ET", flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#B22234"/><rect y="46" width="900" height="46" fill="#FFFFFF"/><rect y="138" width="900" height="46" fill="#FFFFFF"/><rect y="231" width="900" height="46" fill="#FFFFFF"/><rect y="323" width="900" height="46" fill="#FFFFFF"/><rect y="415" width="900" height="46" fill="#FFFFFF"/><rect y="508" width="900" height="46" fill="#FFFFFF"/><rect width="360" height="323" fill="#3C3B6E"/></svg>` },
+    VND: { name: "Vietnam", symbol: "₫", decimals: 0, defaultRate: 5720.00, tz: "Asia/Ho_Chi_Minh", tzAbbr: "ICT", flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#DA251D"/><polygon points="450,135 495,270 638,270 522,355 566,490 450,405 334,490 378,355 262,270 405,270" fill="#FFFF00"/></svg>` }
   };
 
   let ratesFromMYR = {};
@@ -527,6 +553,45 @@
 
   let fromCode = "MYR";
   let toCode = "SGD";
+
+  function updateClocks() {
+    const now = new Date();
+    const cFrom = CURRENCIES[fromCode];
+    const cTo = CURRENCIES[toCode];
+
+    const fromDateStr = new Intl.DateTimeFormat("en-GB", {
+      timeZone: cFrom.tz,
+      day: "numeric",
+      month: "short",
+      year: "numeric"
+    }).format(now);
+    const fromTimeStr = new Intl.DateTimeFormat("en-US", {
+      timeZone: cFrom.tz,
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: true
+    }).format(now);
+
+    const toDateStr = new Intl.DateTimeFormat("en-GB", {
+      timeZone: cTo.tz,
+      day: "numeric",
+      month: "short",
+      year: "numeric"
+    }).format(now);
+    const toTimeStr = new Intl.DateTimeFormat("en-US", {
+      timeZone: cTo.tz,
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: true
+    }).format(now);
+
+    document.getElementById("fromDate").textContent = fromDateStr;
+    document.getElementById("fromTime").textContent = `${fromTimeStr} ${cFrom.tzAbbr}`;
+    document.getElementById("toDate").textContent = toDateStr;
+    document.getElementById("toTime").textContent = `${toTimeStr} ${cTo.tzAbbr}`;
+  }
 
   function init() {
     const cached = localStorage.getItem("myrForexRates");
@@ -563,6 +628,8 @@
 
     updateUI();
     onFromInput();
+    updateClocks();
+    setInterval(updateClocks, 1000);
     fetchLiveRates();
   }
 
@@ -607,6 +674,7 @@
     document.getElementById("customRateInput").value = formatRate(forward);
     document.getElementById("refTitle").textContent = `${fromCode} → ${toCode} Quick Table`;
 
+    updateClocks();
     renderQuickTable();
   }
 
