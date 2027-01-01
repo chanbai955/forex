@@ -133,7 +133,8 @@
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
+      position: relative;
     }
 
     .field-group {
@@ -163,6 +164,7 @@
       font-size: 12.5px;
       font-weight: 700;
       color: #334155;
+      width: 100%;
     }
 
     .flag-sm {
@@ -184,6 +186,8 @@
       border-radius: 8px;
       outline: none;
       cursor: pointer;
+      flex: 1;
+      max-width: 220px;
     }
 
     .input-row {
@@ -197,7 +201,7 @@
       font-weight: 800;
       color: #2563eb;
       flex-shrink: 0;
-      min-width: 26px;
+      min-width: 30px;
     }
 
     .amount-input {
@@ -235,18 +239,59 @@
       background: #cbd5e1;
     }
 
-    /* Rate Bar */
+    .swap-row {
+      display: flex;
+      justify-content: center;
+      margin: -16px 0;
+      z-index: 2;
+    }
+
+    .swap-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      background: #2563eb;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s;
+    }
+
+    .swap-btn:active {
+      transform: scale(0.9) rotate(180deg);
+    }
+
+    /* Rate Bar (Both Ways) */
     .rate-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11.5px;
-      color: #475569;
-      padding: 2px 4px;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-top: 2px;
     }
 
-    .rate-bar strong {
+    .rate-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 11.5px;
+      color: #475569;
+      line-height: 1.3;
+    }
+
+    .rate-lines strong {
       color: #0f172a;
+      font-weight: 700;
     }
 
     .edit-rate-btn {
@@ -254,10 +299,11 @@
       color: #2563eb;
       border: 1px solid #bfdbfe;
       border-radius: 7px;
-      padding: 3px 9px;
+      padding: 5px 10px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .custom-rate-box {
@@ -279,7 +325,7 @@
     }
 
     .custom-rate-box input {
-      width: 110px;
+      width: 115px;
       padding: 5px 8px;
       border: 1px solid #93c5fd;
       border-radius: 7px;
@@ -336,6 +382,7 @@
       display: flex;
       flex-direction: column;
       gap: 3px;
+      text-align: left;
     }
 
     .ref-tile:active {
@@ -376,7 +423,7 @@
       <div class="flag-box" id="headerFlag"></div>
       <div>
         <div class="header-title">MYR Forex Converter</div>
-        <div class="header-sub" id="lastUpdated">Malaysia (RM) → Global</div>
+        <div class="header-sub" id="lastUpdated">Multi-Currency Exchange</div>
       </div>
     </div>
     <div class="header-right">
@@ -387,38 +434,46 @@
 
   <!-- Converter Card -->
   <div class="card">
-    <!-- MYR Input -->
+    <!-- From Currency Input (With Dropdown) -->
     <div class="field-group">
       <div class="field-top">
         <div class="currency-label">
-          <div class="flag-sm" id="myrFlag"></div>
-          <span>Malaysian Ringgit (MYR)</span>
+          <div class="flag-sm" id="fromFlag"></div>
+          <select id="fromSelect" class="target-select" onchange="onCurrencyChange()"></select>
         </div>
       </div>
       <div class="input-row">
-        <span class="sym-tag">RM</span>
-        <input type="number" id="myrInput" class="amount-input" inputmode="decimal" step="any" min="0" value="1" placeholder="0.00" oninput="onMyrInput()" />
+        <span class="sym-tag" id="fromSymbol">RM</span>
+        <input type="number" id="fromInput" class="amount-input" inputmode="decimal" step="any" min="0" value="1" placeholder="0.00" oninput="onFromInput()" />
         <button class="clear-btn" type="button" onclick="clearInputs()" title="Clear">×</button>
       </div>
     </div>
 
-    <!-- Target Currency Input -->
+    <!-- Swap Button -->
+    <div class="swap-row">
+      <button class="swap-btn" type="button" onclick="swapCurrencies()" title="Swap Currencies">⇅</button>
+    </div>
+
+    <!-- To Currency Input (With Dropdown) -->
     <div class="field-group">
       <div class="field-top">
         <div class="currency-label">
-          <div class="flag-sm" id="targetFlag"></div>
-          <select id="targetSelect" class="target-select" onchange="onCurrencyChange()"></select>
+          <div class="flag-sm" id="toFlag"></div>
+          <select id="toSelect" class="target-select" onchange="onCurrencyChange()"></select>
         </div>
       </div>
       <div class="input-row">
-        <span class="sym-tag" id="targetSymbol">S$</span>
-        <input type="number" id="targetInput" class="amount-input" inputmode="decimal" step="any" min="0" placeholder="0.00" oninput="onTargetInput()" />
+        <span class="sym-tag" id="toSymbol">S$</span>
+        <input type="number" id="toInput" class="amount-input" inputmode="decimal" step="any" min="0" placeholder="0.00" oninput="onToInput()" />
       </div>
     </div>
 
-    <!-- Rate Info + Edit Toggle -->
+    <!-- Rate Info Both Ways + Edit Toggle -->
     <div class="rate-bar">
-      <span id="rateInfoText">1 MYR = 0.3000 SGD</span>
+      <div class="rate-lines">
+        <span id="rateInfoForward">1 MYR = <strong>0.3000 SGD</strong></span>
+        <span id="rateInfoReverse">1 SGD = <strong>3.3333 MYR</strong></span>
+      </div>
       <button class="edit-rate-btn" type="button" onclick="toggleRateEditor()">Edit Rate</button>
     </div>
 
@@ -429,10 +484,10 @@
     </div>
   </div>
 
-  <!-- Quick Reference Card (RM 1, 5, 10, 50, 100, 1000) -->
+  <!-- Quick Reference Card (1, 5, 10, 50, 100, 1000) -->
   <div class="ref-card">
     <div class="ref-head">
-      <span class="ref-title" id="refTitle">RM → SGD Quick Table</span>
+      <span class="ref-title" id="refTitle">MYR → SGD Quick Table</span>
       <span class="ref-hint">Tap any amount to load</span>
     </div>
     <div class="ref-grid" id="refGrid"></div>
@@ -442,9 +497,7 @@
 <script>
   const QUICK_AMOUNTS = [1, 5, 10, 50, 100, 1000];
 
-  const MYR_FLAG = `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#CC0001"/><rect y="43" width="900" height="43" fill="#FFFFFF"/><rect y="129" width="900" height="43" fill="#FFFFFF"/><rect y="214" width="900" height="43" fill="#FFFFFF"/><rect y="300" width="900" height="43" fill="#FFFFFF"/><rect y="386" width="900" height="43" fill="#FFFFFF"/><rect y="471" width="900" height="43" fill="#FFFFFF"/><rect y="557" width="900" height="43" fill="#FFFFFF"/><rect width="450" height="343" fill="#010066"/><circle cx="195" cy="171" r="105" fill="#FFCC00"/><circle cx="225" cy="171" r="90" fill="#010066"/><polygon points="315,105 330,150 375,150 338,175 352,220 315,193 278,220 292,175 255,150 300,150" fill="#FFCC00"/></svg>`;
-
-  const TARGETS = {
+  const CURRENCIES = {
     AUD: { name: "Australia", symbol: "A$", decimals: 2, defaultRate: 0.35, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#00008B"/><path d="M0,0 L450,300 M450,0 L0,300" stroke="#FFFFFF" stroke-width="50"/><path d="M225,0 V300 M0,150 H450" stroke="#FFFFFF" stroke-width="85"/><path d="M225,0 V300 M0,150 H450" stroke="#FF0000" stroke-width="50"/><polygon points="225,380 245,435 305,435 255,470 275,525 225,490 175,525 195,470 145,435 205,435" fill="#FFFFFF"/><circle cx="675" cy="140" r="24" fill="#FFFFFF"/><circle cx="580" cy="260" r="24" fill="#FFFFFF"/><circle cx="770" cy="240" r="24" fill="#FFFFFF"/><circle cx="675" cy="450" r="24" fill="#FFFFFF"/></svg>` },
     KHR: { name: "Cambodia", symbol: "៛", decimals: 0, defaultRate: 915.00, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#032EA1"/><rect y="150" width="900" height="300" fill="#E00025"/><polygon points="340,380 340,290 385,290 385,250 425,250 450,205 475,250 515,250 515,290 560,290 560,380" fill="#FFFFFF"/></svg>` },
     CNY: { name: "China", symbol: "¥", decimals: 2, defaultRate: 1.63, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#DE2910"/><polygon points="150,75 170,135 235,135 182,172 202,232 150,195 98,232 118,172 65,135 130,135" fill="#FFDE00"/></svg>` },
@@ -453,6 +506,7 @@
     JPY: { name: "Japan", symbol: "¥", decimals: 0, defaultRate: 34.50, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#FFFFFF"/><circle cx="450" cy="300" r="180" fill="#BC002D"/></svg>` },
     KZT: { name: "Kazakhstan", symbol: "₸", decimals: 2, defaultRate: 112.50, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#00AFCA"/><circle cx="450" cy="270" r="110" fill="#FEC50C"/><path d="M270,400 Q450,470 630,400 Q450,430 270,400 Z" fill="#FEC50C"/></svg>` },
     LAK: { name: "Laos", symbol: "₭", decimals: 0, defaultRate: 4950.00, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#CE1126"/><rect y="150" width="900" height="300" fill="#002868"/><circle cx="450" cy="300" r="115" fill="#FFFFFF"/></svg>` },
+    MYR: { name: "Malaysia", symbol: "RM", decimals: 2, defaultRate: 1, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#CC0001"/><rect y="43" width="900" height="43" fill="#FFFFFF"/><rect y="129" width="900" height="43" fill="#FFFFFF"/><rect y="214" width="900" height="43" fill="#FFFFFF"/><rect y="300" width="900" height="43" fill="#FFFFFF"/><rect y="386" width="900" height="43" fill="#FFFFFF"/><rect y="471" width="900" height="43" fill="#FFFFFF"/><rect y="557" width="900" height="43" fill="#FFFFFF"/><rect width="450" height="343" fill="#010066"/><circle cx="195" cy="171" r="105" fill="#FFCC00"/><circle cx="225" cy="171" r="90" fill="#010066"/><polygon points="315,105 330,150 375,150 338,175 352,220 315,193 278,220 292,175 255,150 300,150" fill="#FFCC00"/></svg>` },
     MVR: { name: "Maldives", symbol: "Rf", decimals: 2, defaultRate: 3.48, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#D21034"/><rect x="150" y="150" width="600" height="300" fill="#007E3A"/><circle cx="480" cy="300" r="95" fill="#FFFFFF"/><circle cx="515" cy="300" r="95" fill="#007E3A"/></svg>` },
     MUR: { name: "Mauritius", symbol: "Rs", decimals: 2, defaultRate: 10.45, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="150" fill="#EA2839"/><rect y="150" width="900" height="150" fill="#1A206D"/><rect y="300" width="900" height="150" fill="#FFD500"/><rect y="450" width="900" height="150" fill="#00A551"/></svg>` },
     NPR: { name: "Nepal", symbol: "Rs", decimals: 2, defaultRate: 35.50, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#003893"/><polygon points="150,40 720,300 340,300 760,560 150,560" fill="#DC143C" stroke="#FFFFFF" stroke-width="24"/></svg>` },
@@ -466,49 +520,68 @@
     VND: { name: "Vietnam", symbol: "₫", decimals: 0, defaultRate: 5720.00, flag: `<svg viewBox="0 0 900 600" width="100%" height="100%"><rect width="900" height="600" fill="#DA251D"/><polygon points="450,135 495,270 638,270 522,355 566,490 450,405 334,490 378,355 262,270 405,270" fill="#FFFF00"/></svg>` }
   };
 
-  let rates = {};
-  Object.keys(TARGETS).forEach(code => {
-    rates[code] = TARGETS[code].defaultRate;
+  let ratesFromMYR = {};
+  Object.keys(CURRENCIES).forEach(code => {
+    ratesFromMYR[code] = CURRENCIES[code].defaultRate;
   });
 
-  let currentCode = "SGD";
+  let fromCode = "MYR";
+  let toCode = "SGD";
 
   function init() {
-    document.getElementById("headerFlag").innerHTML = MYR_FLAG;
-    document.getElementById("myrFlag").innerHTML = MYR_FLAG;
-
     const cached = localStorage.getItem("myrForexRates");
     if (cached) {
       try {
-        rates = { ...rates, ...JSON.parse(cached) };
+        ratesFromMYR = { ...ratesFromMYR, ...JSON.parse(cached) };
+        ratesFromMYR.MYR = 1;
       } catch (e) {}
     }
 
-    const savedTarget = localStorage.getItem("myrForexTarget");
-    if (savedTarget && TARGETS[savedTarget]) {
-      currentCode = savedTarget;
-    }
+    const savedFrom = localStorage.getItem("myrForexFrom");
+    const savedTo = localStorage.getItem("myrForexTo");
+    if (savedFrom && CURRENCIES[savedFrom]) fromCode = savedFrom;
+    if (savedTo && CURRENCIES[savedTo]) toCode = savedTo;
 
-    const select = document.getElementById("targetSelect");
-    Object.keys(TARGETS).forEach(code => {
-      const opt = document.createElement("option");
-      opt.value = code;
-      opt.textContent = `${TARGETS[code].name} (${code})`;
-      if (code === currentCode) opt.selected = true;
-      select.appendChild(opt);
+    const fromSelect = document.getElementById("fromSelect");
+    const toSelect = document.getElementById("toSelect");
+
+    Object.keys(CURRENCIES).forEach(code => {
+      const label = `${CURRENCIES[code].name} (${code})`;
+
+      const opt1 = document.createElement("option");
+      opt1.value = code;
+      opt1.textContent = label;
+      if (code === fromCode) opt1.selected = true;
+      fromSelect.appendChild(opt1);
+
+      const opt2 = document.createElement("option");
+      opt2.value = code;
+      opt2.textContent = label;
+      if (code === toCode) opt2.selected = true;
+      toSelect.appendChild(opt2);
     });
 
     updateUI();
-    onMyrInput();
+    onFromInput();
     fetchLiveRates();
   }
 
-  function getRate() {
-    return rates[currentCode] || TARGETS[currentCode].defaultRate;
+  function getCrossRate() {
+    const rFrom = ratesFromMYR[fromCode] || CURRENCIES[fromCode].defaultRate;
+    const rTo = ratesFromMYR[toCode] || CURRENCIES[toCode].defaultRate;
+    return rTo / rFrom;
   }
 
-  function formatTarget(val) {
-    const d = TARGETS[currentCode].decimals;
+  function formatRate(val) {
+    if (!isFinite(val)) return "0.00";
+    if (val >= 100) return val.toFixed(2);
+    if (val >= 1) return val.toFixed(4);
+    if (val >= 0.01) return val.toFixed(4);
+    return val.toFixed(6);
+  }
+
+  function formatAmount(val, code) {
+    const d = CURRENCIES[code].decimals;
     return Number(val || 0).toLocaleString("en-US", {
       minimumFractionDigits: d,
       maximumFractionDigits: d
@@ -516,69 +589,93 @@
   }
 
   function updateUI() {
-    const c = TARGETS[currentCode];
-    const rate = getRate();
+    const cFrom = CURRENCIES[fromCode];
+    const cTo = CURRENCIES[toCode];
+    const forward = getCrossRate();
+    const reverse = forward > 0 ? (1 / forward) : 0;
 
-    document.getElementById("targetFlag").innerHTML = c.flag;
-    document.getElementById("targetSymbol").textContent = c.symbol;
-    document.getElementById("rateInfoText").innerHTML = `1 MYR = <strong>${rate.toFixed(rate >= 100 ? 2 : 4)} ${currentCode}</strong>`;
-    document.getElementById("customRateLabel").textContent = `1 MYR → ${currentCode}`;
-    document.getElementById("customRateInput").value = rate.toFixed(rate >= 100 ? 2 : 4);
-    document.getElementById("refTitle").textContent = `RM → ${currentCode} Quick Table`;
+    document.getElementById("headerFlag").innerHTML = cFrom.flag;
+    document.getElementById("fromFlag").innerHTML = cFrom.flag;
+    document.getElementById("toFlag").innerHTML = cTo.flag;
+    document.getElementById("fromSymbol").textContent = cFrom.symbol;
+    document.getElementById("toSymbol").textContent = cTo.symbol;
+
+    document.getElementById("rateInfoForward").innerHTML = `1 ${fromCode} = <strong>${formatRate(forward)} ${toCode}</strong>`;
+    document.getElementById("rateInfoReverse").innerHTML = `1 ${toCode} = <strong>${formatRate(reverse)} ${fromCode}</strong>`;
+
+    document.getElementById("customRateLabel").textContent = `1 ${fromCode} → ${toCode}`;
+    document.getElementById("customRateInput").value = formatRate(forward);
+    document.getElementById("refTitle").textContent = `${fromCode} → ${toCode} Quick Table`;
 
     renderQuickTable();
   }
 
   function renderQuickTable() {
     const grid = document.getElementById("refGrid");
-    const c = TARGETS[currentCode];
-    const rate = getRate();
-    const activeMyr = parseFloat(document.getElementById("myrInput").value);
+    const cFrom = CURRENCIES[fromCode];
+    const cTo = CURRENCIES[toCode];
+    const rate = getCrossRate();
+    const activeAmt = parseFloat(document.getElementById("fromInput").value);
 
     grid.innerHTML = "";
     QUICK_AMOUNTS.forEach(amt => {
       const tile = document.createElement("button");
       tile.type = "button";
-      tile.className = "ref-tile" + (activeMyr === amt ? " active" : "");
+      tile.className = "ref-tile" + (activeAmt === amt ? " active" : "");
       tile.innerHTML = `
-        <span class="ref-rm">RM ${amt.toLocaleString("en-US")}</span>
-        <span class="ref-val">${c.symbol}${formatTarget(amt * rate)}</span>
+        <span class="ref-rm">${cFrom.symbol} ${amt.toLocaleString("en-US")}</span>
+        <span class="ref-val">${cTo.symbol}${formatAmount(amt * rate, toCode)}</span>
       `;
       tile.onclick = () => {
-        document.getElementById("myrInput").value = amt;
-        onMyrInput();
+        document.getElementById("fromInput").value = amt;
+        onFromInput();
       };
       grid.appendChild(tile);
     });
   }
 
-  function onMyrInput() {
-    const val = parseFloat(document.getElementById("myrInput").value);
-    const rate = getRate();
-    const d = TARGETS[currentCode].decimals;
-    document.getElementById("targetInput").value = isNaN(val) ? "" : (val * rate).toFixed(d);
+  function onFromInput() {
+    const val = parseFloat(document.getElementById("fromInput").value);
+    const rate = getCrossRate();
+    const d = CURRENCIES[toCode].decimals;
+    document.getElementById("toInput").value = isNaN(val) ? "" : (val * rate).toFixed(d);
     renderQuickTable();
   }
 
-  function onTargetInput() {
-    const val = parseFloat(document.getElementById("targetInput").value);
-    const rate = getRate();
-    document.getElementById("myrInput").value = (isNaN(val) || rate <= 0) ? "" : (val / rate).toFixed(2);
+  function onToInput() {
+    const val = parseFloat(document.getElementById("toInput").value);
+    const rate = getCrossRate();
+    const d = CURRENCIES[fromCode].decimals;
+    document.getElementById("fromInput").value = (isNaN(val) || rate <= 0) ? "" : (val / rate).toFixed(d);
     renderQuickTable();
   }
 
   function onCurrencyChange() {
-    currentCode = document.getElementById("targetSelect").value;
-    localStorage.setItem("myrForexTarget", currentCode);
+    fromCode = document.getElementById("fromSelect").value;
+    toCode = document.getElementById("toSelect").value;
+    localStorage.setItem("myrForexFrom", fromCode);
+    localStorage.setItem("myrForexTo", toCode);
     updateUI();
-    onMyrInput();
+    onFromInput();
+  }
+
+  function swapCurrencies() {
+    const temp = fromCode;
+    fromCode = toCode;
+    toCode = temp;
+    document.getElementById("fromSelect").value = fromCode;
+    document.getElementById("toSelect").value = toCode;
+    localStorage.setItem("myrForexFrom", fromCode);
+    localStorage.setItem("myrForexTo", toCode);
+    updateUI();
+    onFromInput();
   }
 
   function clearInputs() {
-    document.getElementById("myrInput").value = "";
-    document.getElementById("targetInput").value = "";
+    document.getElementById("fromInput").value = "";
+    document.getElementById("toInput").value = "";
     renderQuickTable();
-    document.getElementById("myrInput").focus();
+    document.getElementById("fromInput").focus();
   }
 
   function toggleRateEditor() {
@@ -587,11 +684,19 @@
 
   function onCustomRateInput() {
     const val = parseFloat(document.getElementById("customRateInput").value);
-    if (!isNaN(val) && val > 0) {
-      rates[currentCode] = val;
-      localStorage.setItem("myrForexRates", JSON.stringify(rates));
-      document.getElementById("rateInfoText").innerHTML = `1 MYR = <strong>${val.toFixed(val >= 100 ? 2 : 4)} ${currentCode}</strong>`;
-      onMyrInput();
+    if (!isNaN(val) && val > 0 && fromCode !== toCode) {
+      if (fromCode === "MYR") {
+        ratesFromMYR[toCode] = val;
+      } else if (toCode === "MYR") {
+        ratesFromMYR[fromCode] = 1 / val;
+      } else {
+        ratesFromMYR[toCode] = ratesFromMYR[fromCode] * val;
+      }
+      localStorage.setItem("myrForexRates", JSON.stringify(ratesFromMYR));
+      const reverse = 1 / val;
+      document.getElementById("rateInfoForward").innerHTML = `1 ${fromCode} = <strong>${formatRate(val)} ${toCode}</strong>`;
+      document.getElementById("rateInfoReverse").innerHTML = `1 ${toCode} = <strong>${formatRate(reverse)} ${fromCode}</strong>`;
+      onFromInput();
     }
   }
 
@@ -607,10 +712,11 @@
       })
       .then(data => {
         if (data && data.rates) {
-          Object.keys(TARGETS).forEach(code => {
-            if (data.rates[code]) rates[code] = data.rates[code];
+          Object.keys(CURRENCIES).forEach(code => {
+            if (data.rates[code]) ratesFromMYR[code] = data.rates[code];
           });
-          localStorage.setItem("myrForexRates", JSON.stringify(rates));
+          ratesFromMYR.MYR = 1;
+          localStorage.setItem("myrForexRates", JSON.stringify(ratesFromMYR));
 
           pill.textContent = "● Live";
           pill.className = "status-pill live";
@@ -619,7 +725,7 @@
           document.getElementById("lastUpdated").textContent = `Updated ${now} MYT`;
 
           updateUI();
-          onMyrInput();
+          onFromInput();
         }
       })
       .catch(() => {
