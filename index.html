@@ -47,6 +47,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
     }
 
@@ -54,6 +55,8 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
+      flex: 1;
     }
 
     .flag-box {
@@ -67,28 +70,33 @@
     }
 
     .header-title {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 800;
       letter-spacing: -0.2px;
       line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .header-sub {
-      font-size: 11px;
+      font-size: 10.5px;
       color: #94a3b8;
       margin-top: 2px;
+      white-space: nowrap;
     }
 
     .header-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .status-pill {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
-      padding: 4px 8px;
+      padding: 4px 7px;
       border-radius: 99px;
       background: rgba(255, 255, 255, 0.1);
       color: #cbd5e1;
@@ -105,10 +113,10 @@
       color: #fbbf24;
     }
 
-    .refresh-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
+    .icon-action-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
       border: 1px solid rgba(255, 255, 255, 0.2);
       background: rgba(255, 255, 255, 0.1);
       color: #fff;
@@ -117,11 +125,24 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.15s;
+      transition: transform 0.15s, background 0.15s;
     }
 
-    .refresh-btn:active {
+    .icon-action-btn:active {
       transform: scale(0.92);
+    }
+
+    .close-app-btn {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .close-app-btn:active {
+      background: rgba(239, 68, 68, 0.45);
     }
 
     /* Converter Card */
@@ -439,14 +460,15 @@
   <div class="header">
     <div class="header-left">
       <div class="flag-box" id="headerFlag"></div>
-      <div>
+      <div style="min-width:0;">
         <div class="header-title">MYR Forex Converter</div>
         <div class="header-sub" id="lastUpdated">Multi-Currency Exchange</div>
       </div>
     </div>
     <div class="header-right">
       <span class="status-pill" id="rateStatus">Loading...</span>
-      <button class="refresh-btn" type="button" onclick="fetchLiveRates()" title="Refresh Live Rates">↻</button>
+      <button class="icon-action-btn" type="button" onclick="fetchLiveRates()" title="Refresh Live Rates">↻</button>
+      <button class="icon-action-btn close-app-btn" type="button" onclick="closeApp()" title="Close App">×</button>
     </div>
   </div>
 
@@ -553,6 +575,18 @@
 
   let fromCode = "MYR";
   let toCode = "SGD";
+
+  function closeApp() {
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && typeof window.Capacitor.Plugins.App.exitApp === "function") {
+      window.Capacitor.Plugins.App.exitApp();
+      return;
+    }
+    if (window.AndroidNative && typeof window.AndroidNative.closeApp === "function") {
+      window.AndroidNative.closeApp();
+      return;
+    }
+    window.close();
+  }
 
   function updateClocks() {
     const now = new Date();
